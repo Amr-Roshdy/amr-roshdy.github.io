@@ -217,6 +217,7 @@ dialog{background:var(--panel);color:var(--ink)}
 /* قسم مميّز: نص + صورة مائلة */
 .feat{display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:center;padding-block:12px}
 .feat{direction:ltr}.feat>*{direction:rtl}.feat.flip{direction:rtl}
+.feat+.feat{margin-top:48px}
 .feat-text h3{font-size:clamp(28px,4vw,42px);line-height:1.35;margin:10px 0 12px}
 .feat-text p{color:var(--muted);margin:0 0 22px;font-size:18px;max-width:46ch}
 .tilt{aspect-ratio:4/3;border-radius:34px;overflow:hidden;transform:rotate(-4deg);background:var(--panel2);display:grid;place-items:center;box-shadow:-14px 10px 0 -4px #6a58c4,-26px 18px 0 -8px #3b2a96;margin:20px 28px 28px 20px}
@@ -250,6 +251,9 @@ dialog{background:var(--panel);color:var(--ink)}
 .logo-ring img{width:100%;height:100%;object-fit:cover;display:block}
 .logo-ring.w-mark{width:120px;height:120px;margin-bottom:18px}
 .brand .logo-ring{width:40px;height:40px;border-width:2px;border-color:var(--blue)}
+
+#visits{display:flex;gap:22px;flex-wrap:wrap;margin:0 0 14px!important}
+#visits b{color:#fff;font-size:18px;font-family:var(--kufi);margin-inline-start:6px}
 </style>
 </head>
 <body>
@@ -461,6 +465,7 @@ dialog{background:var(--panel);color:var(--ink)}
   <div class="wrap">
     <p>هذه صفحة مكتب النائب عمرو رشدي، وليست موقعًا حكوميًا رسميًا.</p>
     <p>البيانات التي تكتبها في الطلب تُستخدم للرد عليك ومتابعة طلبك فقط.</p>
+    <p id="visits" hidden></p>
     <p><a href="#admin" style="color:#7f9bbd">دخول المكتب</a></p>
   </div>
 </footer>
@@ -474,7 +479,7 @@ dialog{background:var(--panel);color:var(--ink)}
 <script>
 /* ===== إعدادات المكتب: عدّل القيم هنا بس ===== */
 const CONFIG = {
-  APPS_SCRIPT_URL: "https://script.google.com/macros/s/AKfycbyOlpTFpYosIjqN8GosAiJGjaPZT-WlbD9Pwr6AoXpJqeSfT0lhfO3iJfJV_jOXooZS9g/exec",
+  APPS_SCRIPT_URL: "https://script.google.com/macros/s/AKfycbw_zC8GFZlI1GEUm5VtXpiDvmkb85vcXSP-SCCO8xemuZ2EaCynb1JCfffY33X6EalnTQ/exec",
   WHATSAPP: "",                 // رقم واتساب المكتب بالصيغة الدولية بدون + مثال: 201001234567
   PHONE: "",                    // رقم تليفون المكتب
   ADDRESS: "",                  // عنوان المكتب
@@ -522,7 +527,7 @@ function feature(i,flip){
   <h3>${esc(i.title)}</h3>${i.summary?`<p>${esc(i.summary)}</p>`:""}<button class="btn btn-gold" type="button" data-i="${ITEMS.indexOf(i)}">التفاصيل</button></div><div class="tilt">${img}</div></article>`;
 }
 function homeFill(id,list,flip,emptyMsg){
-  $(id).innerHTML=list.length?feature(list[0],flip)+(list.length>1?`<div class="grid" style="margin-top:36px">${list.slice(1,3).map(card).join("")}</div>`:""):`<div class="empty">${emptyMsg}</div>`;
+  $(id).innerHTML=list.length?list.slice(0,3).map((it,k)=>feature(it,k%2===0?flip:!flip)).join(""):`<div class="empty">${emptyMsg}</div>`;
 }
 function renderAll(){
   const works=ITEMS.filter(i=>i.type==="work").sort((a,b)=>b.date.localeCompare(a.date));
@@ -745,6 +750,18 @@ $("adForm").addEventListener("submit",async e=>{
     r.innerHTML='<img src="logo.png" alt="">';s.replaceWith(r);
   });
   im.src="logo.png";
+})();
+
+/* ---------- عدّاد الزوار ---------- */
+(function(){
+  if(!CONFIG.APPS_SCRIPT_URL)return;
+  const day=new Date().toISOString().slice(0,10);let count="1";
+  try{if(localStorage.getItem("oc_visit")===day)count="0";else localStorage.setItem("oc_visit",day)}catch(e){}
+  const n=v=>Number(v).toLocaleString("ar-EG");
+  fetch(CONFIG.APPS_SCRIPT_URL+"?visit="+count).then(r=>r.json()).then(j=>{
+    if(!j||!j.ok)return;
+    const el=$("visits");el.innerHTML=`<span>إجمالي الزوار<b>${n(j.total)}</b></span><span>زوار اليوم<b>${n(j.today)}</b></span>`;el.hidden=false;
+  }).catch(()=>{});
 })();
 
 route();
