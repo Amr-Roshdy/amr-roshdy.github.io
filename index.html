@@ -230,10 +230,34 @@ dialog{background:var(--panel);color:var(--ink)}
   .arch{margin-bottom:40px}
 }
 @media (prefers-reduced-motion:no-preference){.tilt,.arch{transition:transform .3s ease}}
+
+/* رسالة الترحيب */
+#welcome{position:fixed;inset:0;z-index:100;background:radial-gradient(800px 500px at 50% 25%,#2b1a8f 0%,transparent 70%),#0b0230;display:grid;place-items:center;text-align:center;padding:24px;transition:opacity .5s ease,visibility .5s}
+#welcome.out{opacity:0;visibility:hidden}
+.w-in{max-width:620px}
+.w-mark{width:120px;height:120px;margin-bottom:18px}
+.w-ring{stroke-dasharray:346;stroke-dashoffset:346;animation:ring 1.4s ease .1s forwards}
+.w-kicker{font-family:var(--kufi);font-size:26px;color:#8fb9ff;margin:0 0 4px;opacity:0;animation:up .7s ease .9s forwards}
+#welcome h1{font-family:var(--kufi);font-size:clamp(30px,6vw,52px);line-height:1.4;margin:0 0 14px;color:#fff;font-weight:700;opacity:0;animation:up .8s ease 1.2s forwards}
+#welcome h1 span{font-size:1.25em;color:#fff}
+.w-sub{color:#cfc9f7;margin:0 0 28px;opacity:0;animation:up .7s ease 1.7s forwards}
+#wGo{opacity:0;animation:up .7s ease 2s forwards;font-size:18px;padding:13px 34px}
+@keyframes ring{to{stroke-dashoffset:0}}
+@keyframes up{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.w-ring{animation:none;stroke-dashoffset:0}.w-kicker,#welcome h1,.w-sub,#wGo{animation:none;opacity:1}#welcome{transition:none}}
 </style>
 </head>
 <body>
 
+<div id="welcome" role="dialog" aria-modal="true" aria-labelledby="wTitle" hidden>
+  <div class="w-in">
+    <svg class="w-mark" viewBox="0 0 120 120" aria-hidden="true"><circle class="w-ring" cx="60" cy="60" r="55" fill="none" stroke="#2a7fff" stroke-width="3"/><circle cx="60" cy="60" r="46" fill="#1b0d58"/><text x="60" y="76" text-anchor="middle" font-family="Reem Kufi,serif" font-weight="700" font-size="46" fill="#fff">ع ر</text></svg>
+    <p class="w-kicker">أهلًا بك</p>
+    <h1 id="wTitle">في صفحة مكتب النائب<br><span>عمرو رشدي</span></h1>
+    <p class="w-sub">تابع أعماله وفعالياته، وقدّم طلبك وتابعه من نفس المكان.</p>
+    <button class="btn btn-gold" id="wGo" type="button">ادخل الموقع</button>
+  </div>
+</div>
 <header class="top">
   <div class="wrap">
     <a class="brand" href="#home" aria-label="الرئيسية">
@@ -688,6 +712,25 @@ $("adForm").addEventListener("submit",async e=>{
   }catch(x){show(m,"err",esc(x.message||"حصلت مشكلة، حاول تاني."))}
   b.disabled=false;
 });
+
+/* ---------- رسالة الترحيب: مرة واحدة في الجلسة، وبس في الصفحة الرئيسية ---------- */
+(function(){
+  const w=$("welcome");let seen=false;
+  try{seen=sessionStorage.getItem("oc_welcome")==="1"}catch(e){}
+  const h=location.hash;
+  if(seen||(h&&h!=="#home"&&h!=="#")){w.remove();return}
+  w.hidden=false;document.body.style.overflow="hidden";
+  let t;
+  function close(){
+    clearTimeout(t);try{sessionStorage.setItem("oc_welcome","1")}catch(e){}
+    w.classList.add("out");document.body.style.overflow="";
+    setTimeout(()=>w.remove(),600);document.removeEventListener("keydown",onKey);
+  }
+  function onKey(e){if(e.key==="Escape"||e.key==="Enter")close()}
+  $("wGo").addEventListener("click",close);document.addEventListener("keydown",onKey);
+  $("wGo").focus({preventScroll:true});
+  t=setTimeout(close,9000);
+})();
 
 route();
 </script>
