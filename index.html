@@ -352,7 +352,7 @@ dialog{background:var(--panel);color:var(--ink)}
 <div class="view" id="v-events" data-title="الفعاليات">
   <section class="pad"><div class="wrap">
     <h2>الفعاليات</h2>
-    <p class="sub">اللقاءات والفعاليات القادمة أولًا، وبعدها السابقة.</p>
+    <p class="sub">مرتبة بالتاريخ: الأقدم أولًا.</p>
     <div class="grid" id="eventsGrid"></div>
   </div></section>
 </div>
@@ -552,10 +552,13 @@ function homeFill(id,list,flip,emptyMsg){
 function renderAll(){
   const works=ITEMS.filter(i=>i.type==="work").sort((a,b)=>b.date.localeCompare(a.date));
   const ev=ITEMS.filter(i=>i.type==="event");
-  const evs=ev.filter(e=>e.date>=today).sort((a,b)=>a.date.localeCompare(b.date)).concat(ev.filter(e=>e.date<today).sort((a,b)=>b.date.localeCompare(a.date)));
+  const up=ev.filter(e=>e.date>=today).sort((a,b)=>a.date.localeCompare(b.date));
+  const pastDesc=ev.filter(e=>e.date<today).sort((a,b)=>b.date.localeCompare(a.date));
+  const evAll=ev.slice().sort((a,b)=>a.date.localeCompare(b.date));
+  const evHome=up.concat(pastDesc).slice(0,3).sort((a,b)=>a.date.localeCompare(b.date));
   homeFill("homeWorks",works.slice(0,3),false,"هتظهر هنا أحدث أعمال النائب.");
-  homeFill("homeEvents",evs.slice(0,3),true,"مفيش فعاليات منشورة لسه.");
-  fill("eventsGrid",evs,"مفيش فعاليات منشورة لسه.");
+  homeFill("homeEvents",evHome,true,"مفيش فعاليات منشورة لسه.");
+  fill("eventsGrid",evAll,"مفيش فعاليات منشورة لسه.");
   const cats=[...new Set(works.map(w=>w.category).filter(Boolean))];if(!cats.includes(curCat))curCat="";
   $("worksFilters").innerHTML=cats.length?['',...cats].map(c=>`<button type="button" data-c="${esc(c)}" aria-pressed="${c===curCat}">${c?esc(c):"الكل"}</button>`).join(""):"";
   fill("worksGrid",works.filter(w=>!curCat||w.category===curCat),"مفيش أعمال منشورة لسه.");
